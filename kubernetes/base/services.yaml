@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: automadev-api
+  namespace: automadev
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: automadev-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: automadev-portal
+  namespace: automadev
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: automadev-portal
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

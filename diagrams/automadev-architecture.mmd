@@ -1,0 +1,23 @@
+flowchart TB
+    portal["Developer Portal"]
+    api["FastAPI Control Plane"]
+    guardian["AI DevSecOps Guardian"]
+    terraform["Terraform"]
+    git["GitHub Actions"]
+    jenkins["Jenkins"]
+    argocd["Argo CD"]
+    registry["Container Registry"]
+    eks["EKS Runtime"]
+    obs["Prometheus + Grafana + Loki"]
+    cost["Cost Dashboard"]
+
+    portal --> api
+    api --> guardian
+    api --> terraform
+    api --> git
+    api --> jenkins
+    git --> registry
+    registry --> argocd
+    argocd --> eks
+    eks --> obs
+    api --> cost

@@ -1,0 +1,12 @@
+severity:
+  - CRITICAL
+  - HIGH
+
+ignore-unfixed: true
+scanners:
+  - vuln
+  - secret
+  - misconfig
+
+timeout: 10m
+exit-code: 1

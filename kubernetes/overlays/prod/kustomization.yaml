@@ -1,0 +1,15 @@
+namespace: automadev-prod
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-prod.yaml
+
+images:
+  - name: ghcr.io/muhammad-kashif-ijaz/automadev-api
+    newName: ghcr.io/muhammad-kashif-ijaz/automadev-api
+    newTag: 0.1.0
+  - name: ghcr.io/muhammad-kashif-ijaz/automadev-portal
+    newName: ghcr.io/muhammad-kashif-ijaz/automadev-portal
+    newTag: 0.1.0

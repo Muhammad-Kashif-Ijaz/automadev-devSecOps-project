@@ -1,0 +1,43 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+  }
+
+  environment {
+    IMAGE_NAME = "automadev/backend"
+  }
+
+  stages {
+    stage("Test") {
+      steps {
+        dir("backend") {
+          sh "python -m unittest discover -s tests -p 'test_*.py'"
+        }
+      }
+    }
+
+    stage("Security Scan") {
+      steps {
+        dir("backend") {
+          sh "python -m app.services.guardian_cli --workspace .."
+        }
+      }
+    }
+
+    stage("Build") {
+      steps {
+        sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} backend"
+      }
+    }
+
+    stage("Deploy Plan") {
+      steps {
+        sh "kubectl kustomize kubernetes/overlays/prod > generated-prod.yaml"
+        archiveArtifacts artifacts: "generated-prod.yaml", fingerprint: true
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: automadev-config
+  namespace: automadev
+data:
+  AUTOMADEV_ENV: production
+  AUTOMADEV_ENABLE_LIVE_ACTIONS: "false"
+  PROMETHEUS_URL: http://prometheus.monitoring.svc.cluster.local:9090
+  GRAFANA_URL: http://grafana.monitoring.svc.cluster.local
+  LOKI_URL: http://loki.monitoring.svc.cluster.local:3100

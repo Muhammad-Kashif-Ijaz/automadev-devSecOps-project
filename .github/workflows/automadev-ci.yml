@@ -1,0 +1,64 @@
+name: automadev-ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  packages: write
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Run backend tests
+        run: cd backend && python -m unittest discover -s tests -p "test_*.py"
+      - name: Run Automadev Guardian
+        run: cd backend && python -m app.services.guardian_cli --workspace ..
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: cd frontend && npm install
+      - name: Build portal
+        run: cd frontend && npm run build
+
+  image-build:
+    runs-on: ubuntu-latest
+    needs:
+      - backend-test
+      - frontend-build
+    strategy:
+      matrix:
+        component:
+          - backend
+          - frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ghcr.io/${{ github.repository }}/automadev-${{ matrix.component }}:${{ github.sha }} ${{ matrix.component }}
+
+  policy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Kubernetes manifests with kubeconform
+        uses: docker://ghcr.io/yannh/kubeconform:v0.6.7
+        with:
+          args: "-summary -strict kubernetes/base"

@@ -1,0 +1,20 @@
+groups:
+  - name: automadev-platform
+    rules:
+      - alert: AutomadevApiDown
+        expr: up{job="automadev-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Automadev API is unavailable
+          description: The platform API has failed health checks for more than two minutes.
+
+      - alert: AutomadevLowAvailabilityBudget
+        expr: avg_over_time(up{job="automadev-api"}[10m]) < 0.999
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Availability budget is burning quickly
+          description: Automadev API availability is below the expected platform target.

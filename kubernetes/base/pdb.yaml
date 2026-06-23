@@ -1,0 +1,21 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: automadev-api
+  namespace: automadev
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: automadev-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: automadev-portal
+  namespace: automadev
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: automadev-portal

@@ -1,0 +1,39 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8ssecureworkload
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sSecureWorkload
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8ssecureworkload
+
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "Deployment"
+          container := input.review.object.spec.template.spec.containers[_]
+          not container.securityContext.allowPrivilegeEscalation == false
+          msg := sprintf("container %s must disable privilege escalation", [container.name])
+        }
+
+        violation[{"msg": msg}] {
+          input.review.kind.kind == "Deployment"
+          container := input.review.object.spec.template.spec.containers[_]
+          not container.resources.requests.cpu
+          msg := sprintf("container %s must define cpu requests", [container.name])
+        }
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sSecureWorkload
+metadata:
+  name: require-secure-workloads
+spec:
+  match:
+    kinds:
+      - apiGroups:
+          - apps
+        kinds:
+          - Deployment

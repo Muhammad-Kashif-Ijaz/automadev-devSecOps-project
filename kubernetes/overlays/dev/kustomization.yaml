@@ -1,0 +1,17 @@
+namespace: automadev-dev
+
+resources:
+  - ../../base
+
+nameSuffix: -dev
+
+patches:
+  - path: patch-replicas.yaml
+
+images:
+  - name: ghcr.io/muhammad-kashif-ijaz/automadev-api
+    newName: automadev-api
+    newTag: dev
+  - name: ghcr.io/muhammad-kashif-ijaz/automadev-portal
+    newName: automadev-portal
+    newTag: dev
